@@ -144,7 +144,7 @@ details[open] summary::before{transform:rotate(90deg)}
     <button id="bReset" class="warn">Reset all</button>
   </div>
   <div id="impBox" hidden style="margin-top:10px"><textarea id="imp" placeholder="Paste a backup here"></textarea><div style="margin-top:8px;display:flex;gap:8px"><button id="bLoad" class="tools-b">Load backup</button><span id="impMsg" class="foot" style="margin:0;align-self:center"></span></div></div>
-  <p class="foot">Targets, weights and lists come from <a href="https://www.ign.com/wikis/gta-6/GTA_6_100_Percent_Guide">IGN's 100% guide</a> as of Dec 4, 2026. Several of IGN's location lists are still incomplete; the counter is what counts. Animals' 1% weight is inferred (the other 34 add to 99%). Fan-made, not affiliated with Rockstar or IGN.</p>
+  <p class="foot">Targets, weights and most lists come from <a href="https://www.ign.com/wikis/gta-6/GTA_6_100_Percent_Guide">IGN's 100% guide</a> as of Dec 4, 2026; underwater discoveries from <a href="https://www.gtabase.com">GTABase</a> (Dec 6, 2026). Several of IGN's location lists are still incomplete; the counter is what counts. Animals' 1% weight is inferred (the other 34 add to 99%). Fan-made, not affiliated with Rockstar or IGN.</p>
 </main>
 <canvas id="fx"></canvas>
 <script>
@@ -182,6 +182,11 @@ const D=[
 ];
 const SH={story:'102 missions across 5 chapters',opt:'Enter your in-game %',ops:'Unlocks with Gone Fishing',bank:'Unlocks in Chapter 3',pay:'Unlocks in Chapter 3',smash:'Jewelers and pawn shops',stick:'Any 100 stores count'};
 for(const c of D)if(SH[c.id])c.short=SH[c.id];
+{const w=D.find(c=>c.id==='water');Object.assign(w,{mode:'list',grp:true,short:'Full list of 33 · grouped by area',src:'GTABase',
+  tip:'All 33 needed. Bring a boat and dive gear: many sit near Kenton dive sites, doubloons or meteorite fragments. The five Burg facilities sit under yellow buoys.',
+  items:P('',"Wrecked Galleon;Southwind|Coral Farm;Key Lento|Nuestra Señora de la Ética Laxa;Key Lento|Downed Private Jet;Key Lento|Nuestra Señora de la Noche;Key Lento|Sunken Fishing Vessel;Key Lento|Urca de Cinco Torres;Key Lento|Nuestra Señora Lujuriosa;Key Lento|Underwater Hotel;Key Lento|Trolley Car Reefs;Key Lento|Urca de Santa Sierra;Key Lento|Wrecked Submarine;Key Lento;Meteorite fragment underneath|Burg Facility 5;Key Lento;Yellow buoy · starts the meteorite safe chain|Freighter Wreck;Key Lento;Meteorite fragment inside|Sunken Helicopter;Key Lento|Sunken Yacht;Key Lento|Sunken Fighter Plane;Key Lento|Wrecked Sailing Ship;Key Lento|Submerged Fishing Boat;Key Lento|Old Shipwreck;Key Lento;Red meteorite fragment below the hull|Sunken Passenger Jet;Key Lento|Sailboat Wreck;Key Lento|Nuestra Señora del Ocio;Key Lento|Burg Facility 4;Southwind;Yellow buoy|Burg Facility 1;Southwind;Yellow buoy · safe code 80085, meteorite inside|Aquatic Bones;Watson Bay;Giant skeleton on the seabed|Bobcat Key Carcass;Watson Bay|Leonida Bay Carcass;Watson Bay;Dead fish floating above marks the spot|Capri Sound Carcass;Capri|Kraken Sculpture;Gloriana Key|Selfie Circle;Capri;Meteorite fragment on the south edge|Burg Facility 3;Draper Island;Yellow buoy|Burg Facility 2;Millport;Base computer hints at the other facilities")});
+ const by=new Map();w.items.forEach(it=>{if(!by.has(it[1]))by.set(it[1],[]);by.get(it[1]).push(it)});w.items=[...by.values()].flat();}
+for(const c of ['story','opt','ops'])D.find(x=>x.id===c).grp=true;
 const G={s:['Story & tasks','#fff'],e:['Exploration & activities','#ffe14d'],d:['Discoveries','#5ff0e0']};
 const AC={s:'var(--pink)',e:'var(--orange)',d:'var(--teal)'};
 const KEY='leonida100';
@@ -219,8 +224,8 @@ function itemsHTML(c,q){
   const groups=new Map();
   c.items.forEach((it,i)=>{if(q&&!it.join(' ').toLowerCase().includes(q))return;
     const hide=ui.spoil&&c.id==='story'&&!on.has(i)&&i!==firstOpen&&!q;
-    const h=`<label class="it${on.has(i)?' on':''}${hide?' hide':''}"><input type="checkbox" data-c="${c.id}" data-i="${i}" id="i-${c.id}-${i}"${on.has(i)?' checked':''}><span><b>${esc(it[0])}</b>${(!['story','opt','ops'].includes(c.id)&&(it[1]||it[2]))?`<small>${esc([it[1],it[2]].filter(Boolean).join(' · '))}</small>`:''}</span></label>`;
-    const k=c.id==='story'||c.id==='opt'||c.id==='ops'?it[1]:'';
+    const h=`<label class="it${on.has(i)?' on':''}${hide?' hide':''}"><input type="checkbox" data-c="${c.id}" data-i="${i}" id="i-${c.id}-${i}"${on.has(i)?' checked':''}><span><b>${esc(it[0])}</b>${(c.id!=='story'&&(c.grp?it[2]:(it[1]||it[2])))?`<small>${esc((c.grp?[it[2]]:[it[1],it[2]]).filter(Boolean).join(' · '))}</small>`:''}</span></label>`;
+    const k=c.grp?it[1]:'';
     if(!groups.has(k))groups.set(k,[]);groups.get(k).push(h)});
   let out='';for(const [k,arr] of groups)out+=`<div class="grp">${k?`<h3>${esc(k)}</h3>`:''}<div class="items">${arr.join('')}</div></div>`;
   return out;
@@ -250,7 +255,7 @@ function rowHTML(c,q){
     ctl=`<div class="step"><button data-s="${c.id}" data-d="-${step}" id="m-${c.id}" aria-label="Less ${esc(c.n)}">−</button><input id="n-${c.id}" data-n="${c.id}" class="${c.mode==='money'?'money':''}" inputmode="numeric" value="${h}" aria-label="${esc(c.n)} count"><button data-s="${c.id}" data-d="${step}" id="p-${c.id}" aria-label="More ${esc(c.n)}">+</button></div>`}
   else ctl='<div></div>';
   const n=c.items?c.items.length:0,on=checked(c).length,cn=cust(c).length;
-  const lab=c.items?(c.mode==='list'?`Show all ${n} ${c.id==='story'?'missions':'locations'}`:`Show ${n} known ${c.id==='opt'?'missions':'locations'}`)+(on?` · ${on} ticked`:''):(cn?`Show my list · ${cn} added`:'Details and my list');
+  const lab=c.items?(c.mode==='list'?`Show all ${n} ${c.id==='story'?'missions':c.id==='water'?'discoveries':'locations'}`:`Show ${n} known ${c.id==='opt'?'missions':'locations'}`)+(on?` · ${on} ticked`:''):(cn?`Show my list · ${cn} added`:'Details and my list');
   const isOpen=ui.open.has(c.id)||(q&&c.items&&c.items.some(it=>it.join(' ').toLowerCase().includes(q)));
   const det=`<details data-d="${c.id}"${isOpen?' open':''}><summary>${lab}</summary>${isOpen?bodyHTML(c,q):''}</details>`;
   return `<section class="row${done?' done':''}" id="c-${c.id}" style="--a:${AC[c.g]}"><div class="hd">
