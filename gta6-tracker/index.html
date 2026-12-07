@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8186e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leonida 100">
+<title>Leonida 100%</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby tool, loud and warm like a Leonida summer
+   IDEA a sunset-coloured scorecard: 100 cells, one per percent of the in-game 100%
+   PICTURE the 100-cell grid, each cell filling as that percent is earned, coloured by group
+   COLOUR sunset band orange to pink, plum ink, white/yellow/aqua cell fills; teal for done
+   TYPE Big Shoulders Display 800 + Figtree
+   LAYOUT band: title + big % across the top, grid full width below; list of category rows under a sticky toolbar; phone stacks */
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f3,#1b0c24);--ink:light-dark(#24102e,#fbeef5);--soft:light-dark(#6e5576,#c9afd2);
+--card:light-dark(#ffffff,#28143a);--line:light-dark(#f1dccd,#45264f);--chip:light-dark(#fff0e6,#341b46);
+--pink:light-dark(#e8186e,#ff4f93);--orange:light-dark(#e8601c,#ff8a3d);--teal:light-dark(#00968d,#2fd6c6);
+--sun1:light-dark(#ff8a3d,#b8461b);--sun2:light-dark(#e8186e,#8a1046)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.band{background:linear-gradient(120deg,var(--sun1),var(--sun2));color:#fff;padding-block:clamp(22px,4vw,48px) 22px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+h1{font:800 clamp(40px,6vw,64px)/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:-.01em;margin:0}
+.sub{margin:6px 0 0;font-weight:600;opacity:.92}
+.score{text-align:right}
+.big{font:800 clamp(56px,10vw,104px)/.9 "Big Shoulders Display",Impact,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.45em}
+.meta{font-weight:600;opacity:.92;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(3px,.5vw,6px)}
+.cell{aspect-ratio:1;border-radius:5px;border:0;padding:0;cursor:pointer;background:linear-gradient(90deg,var(--c) calc(var(--p)*100%),rgba(36,16,46,.24) 0);transition:--p .7s cubic-bezier(.2,.8,.2,1),transform .15s}
+.cell:hover,.cell:focus-visible{transform:scale(1.18);outline:2px solid #fff;outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-weight:600;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.tabs{display:flex;gap:4px;background:var(--chip);border-radius:12px;padding:4px;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--ink);font:600 15px Figtree,sans-serif;padding:9px 12px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--pink);box-shadow:0 1px 3px rgba(36,16,46,.15)}
+#q{flex:1 1 200px;font:16px Figtree,sans-serif;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
+.tog{display:flex;flex-wrap:wrap;gap:6px}
+.tog button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:40px}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+main{padding-block:22px 40px}
+h2{font:800 30px/1.05 "Big Shoulders Display",Impact,sans-serif;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 span{font:600 16px Figtree,sans-serif;color:var(--soft);white-space:nowrap}
+.row{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--a);border-radius:14px;margin-bottom:8px}
+.row.done{border-left-color:var(--teal)}
+.hd{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:8px 18px;align-items:center;padding:12px 14px}
+.nm{font-weight:800;font-size:17px;line-height:1.25}
+.nm .w{font-weight:600;font-size:13px;color:var(--soft);margin-left:6px;white-space:nowrap}
+.tip{font-size:14px;color:var(--soft);margin-top:2px}
+.pb{height:12px;border-radius:99px;background:var(--chip);overflow:hidden}
+.pb i{display:block;height:100%;border-radius:99px;background:var(--a);transition:width .5s}
+.done .pb i{background:var(--teal)}
+.num{font-size:14px;color:var(--soft);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:800 20px Figtree,sans-serif;cursor:pointer}
+.step button:active{transform:scale(.94)}
+.step input{width:5.2em;height:44px;text-align:center;font:600 16px Figtree,sans-serif;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
+.step input.money{width:7.5em}
+.earn{font:800 22px "Big Shoulders Display",Impact,sans-serif;text-align:right;white-space:nowrap;min-width:4.2em;font-variant-numeric:tabular-nums}
+.earn small{display:block;font:600 12px Figtree,sans-serif;color:var(--soft)}
+.done .earn{color:var(--teal)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;color:var(--pink);list-style:none;min-height:44px;display:flex;align-items:center}
+summary::before{content:"▸";margin-right:8px;transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+.grp{padding:0 14px 12px}
+.grp h3{font-size:13px;font-weight:800;color:var(--soft);margin:8px 0 4px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 14px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:7px 6px;border-radius:8px;cursor:pointer;min-height:40px}
+.it:hover{background:var(--chip)}
+.it input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--teal);flex:none}
+.it b{font-weight:600}
+.it small{display:block;color:var(--soft);font-size:13px}
+.it.on b{text-decoration:line-through;text-decoration-color:var(--teal);text-decoration-thickness:2px;opacity:.65}
+.it.hide b{filter:blur(6px);user-select:none}
+.note{font-size:13px;color:var(--soft);padding:0 14px 12px}
+.empty{padding:40px 0;text-align:center;color:var(--soft);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:28px;padding-top:18px;font-size:14px;color:var(--soft)}
+.tools button,#bLoad{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.tools button.warn{color:var(--pink)}
+#imp{width:100%;min-height:90px;font:14px ui-monospace,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+.foot{font-size:13px;color:var(--soft);margin-top:14px}
+.foot a{color:var(--pink)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+@media(max-width:760px){.hd{grid-template-columns:minmax(0,1fr) auto}.hd .pw{grid-column:1/-1;order:3}.hd .step{order:4;grid-column:1}.hd .earn{order:2}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.score{text-align:left}.top{align-items:flex-start;flex-direction:column}html{scroll-padding-top:16px}.bar{position:static}.tog{flex-wrap:nowrap;overflow-x:auto}.tog button{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.cell,.pb i,summary::before{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Leonida 100%</h1><p class="sub">GTA 6 completion tracker · all 35 requirements, weighted like the game</p></div>
+      <div class="score"><div class="big" id="pct">0<small>%</small></div><div class="meta" id="meta">0 of 35 maxed</div></div>
+    </div>
+    <div class="grid" id="grid" aria-label="100 cells, one per percent of completion"></div>
+    <div class="legend"><span><i style="background:#fff"></i>Story &amp; tasks · 77%</span><span><i style="background:#ffe14d"></i>Exploration &amp; activities · 20%</span><span><i style="background:#5ff0e0"></i>Discoveries · 3%</span></div>
+  </div>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="tabs" id="tabs" role="group" aria-label="Section">
+    <button data-g="all" aria-pressed="true">All</button><button data-g="s" aria-pressed="false">Story &amp; tasks</button><button data-g="e" aria-pressed="false">Exploration</button><button data-g="d" aria-pressed="false">Discoveries</button>
+  </div>
+  <input id="q" type="search" placeholder="Search missions, banks, stores…" aria-label="Search">
+  <div class="tog">
+    <button id="tLeft" aria-pressed="false">Remaining only</button>
+    <button id="tGain" aria-pressed="false">Biggest gains first</button>
+    <button id="tSpoil" aria-pressed="true">Spoiler shield</button>
+  </div>
+</div></div>
+<main class="wrap">
+  <div id="list"></div>
+  <div class="tools">
+    <span id="status">Saved on this device</span>
+    <span style="flex:1"></span>
+    <button id="bCopy">Copy backup</button>
+    <button id="bImp">Restore backup</button>
+    <button id="bReset" class="warn">Reset all</button>
+  </div>
+  <div id="impBox" hidden style="margin-top:10px"><textarea id="imp" placeholder="Paste a backup here"></textarea><div style="margin-top:8px;display:flex;gap:8px"><button id="bLoad" class="tools-b">Load backup</button><span id="impMsg" class="foot" style="margin:0;align-self:center"></span></div></div>
+  <p class="foot">Targets, weights and lists come from <a href="https://www.ign.com/wikis/gta-6/GTA_6_100_Percent_Guide">IGN's 100% guide</a> as of Dec 4, 2026. Item lists marked "listed so far" are partial; the counter is what counts. Animals' 1% weight is inferred (the other 34 add to 99%). Fan-made, not affiliated with Rockstar or IGN.</p>
+</main>
+<canvas id="fx"></canvas>
+<script>
+{
+const P=(sub,s)=>s.split('|').map(x=>{const a=x.split(';');return [a[0],a[1]||sub,a[2]||'']});
+const D=[
+{g:'s',id:'story',n:'Main story',w:50,t:102,mode:'list',ord:1,tip:'All 102 missions, Prologue to finale. The in-game 100% screen (Map → Progress → Stats) unlocks after the last one.',items:[
+...P('Chapter 1',"Prologue|Gone Fishing|Gear Up|Just a Scratch|Lab Fees|Pipework|Unwanted Attention|Hey Arnold!|Island Dreams|Feng Shui|Coming Home|Clean Up After Donnie|Buck Me|Down to Earth|Clear Skies|Building a Life|Day Release|Swamped|Don Gone|Recalibration|Tourist Trap|Home Sweet Home|Discharge Time"),
+...P('Chapter 2',"What's in the Bag?|Overnight Charges|Just Moved In|Got Pills?|Girls' Trip|Moses|Ambulance Chaser|New Look|How Do I Look?|Play Nurse|Behind on Payments|Daily Driver|Slam Dunk|Breakfast Run|Coffee Break|Thrillbillies|Afternoon Delight|Checking Out"),
+...P('Chapter 3',"Welcome to Vice City|Dealer's Choice|Dubious Provenance|Mami Knows Best|Tyrone|Here, Kitty Kitty|Boobie Time|Meet the Heders|Car Service|Top Billing|Yasmani's Jewelry Jobs|First Impressions|Clonin' Keys, Makin' Gs|Crosstown Traffic|Credit Check|Ride or Die|Sinfrontera National Bank|Security Expert|Caught Slipping|Company Property|Cooties|South Leonida Real Estate|Safe Word|Hidden Charges|Bricked Up|The Cartel Heist"),
+...P('Chapter 4',"Ocean Beach|Another Life|Pool Day|Company Cars|Lawyer Up|Party Hard|Heavy Lifting|Photo/Shoot|Making Gainz|Blood Sweat and Gear|Watch It|Cash Injections|Amateur Hour|Dirty Work|Too Much Baggage|Adventures in Babysitting|Fresh Evidence|Power Play|Child's Play|Headliners|Close Surveillance|Delivery Method|Team Building|Fully Catered|VCIA Takedown|Sunset|Starting From Zero"),
+...P('Chapter 5',"Bird in the Hand|Taking Liberties|VC Baby|Doggie Bag|Operation Savage Glory|Honest Abe|Protective Custody|The End of the Road")]},
+{g:'s',id:'opt',n:'Optional missions',w:6,t:100,mode:'pct',tip:'Picked up from overheard conversations, flyers and the like; each chapter opens more. Enter the in-game %.',items:[
+...P('Chapter 1',"Get Shirley's Rum|Skunk Apeology 101|Find the Lost Drugs|Ring the Bell!|Steal the Scooter|Scuba Diving and Treasure Hunting"),
+...P('Chapter 2',"Pick Up a Gun|McKittrick Farm|Check Out the Mud Club|Gellhorn's Missing Tourists"),
+...P('Chapter 3',"Randy's Wish List|Take Out Kitty Litter"),...P('Chapter not listed',"Dodos Rising|UFO Abduction")]},
+{g:'s',id:'ops',n:'Illegal operations',w:3,t:39,tip:'Unlocks with Gone Fishing. Gang-run sites with cash, drugs, unique guns and rides. Stealth works.',items:[
+...P('Chapter 1',"Fishing Shacks|Exotic Animals Front"),
+...P('Chapter 2',"Sunrise RV Park|Nova Auto Junkyard|Manatee Motel|Stash House|Brooks Boatworks|Backroom Weed Front|La Cascara Motel|Industrial Weed Grow|June Warehouse|Kingpin Bowling"),
+...P('Chapter 3',"Watson Bay Safehouse|Palmer Fishing Warehouse|Weed Grow|Carter Mining Boathouse|Cigar Import Front"),...P('Chapter 4',"Ocean Beach Lab")]},
+{g:'s',id:'bank',n:'Bank robberies',w:2,t:22,tip:'Unlocks in Chapter 3. One cash drawer and one safe per branch; the take is marked bills.',items:P('',
+"Washington Beach Fleeca;Vice Beach;$10k–30k|Ocean Beach Lombank;Vice Beach;$15k–45k|Ocean Beach Fleeca;Vice Beach;$5k–15k|Ocean Beach Shorefront;Vice Beach;$5k–15k|Bayside Lombank;Vice City;$15k–45k|Rockridge Shorefront;Vice City;$5k–20k|Downtown Shorefront;Vice City;$5k–15k|Peacock Bay Fleeca;Vice City;$5k–20k|Peacock Bay Lombank;Vice City;$5k–20k|Key Lento Fleeca;Key Lento;$5k–20k")},
+{g:'s',id:'pay',n:'Payday loan jobs',w:2,t:7,mode:'list',tip:'Unlocks in Chapter 3. One ATM per office, more security than a corner store; the take is marked bills.',items:P('',
+"La Perle Quick Buck;Vice City;$5k–15k|Rockridge Payday Loans;Vice City;$5k–15k|Little Cuba Payday Loans;Vice City;$15k–25k|Southside Payday Loans;Vice City;$5k–15k|Payline Loans 247;South Vice-Dale County;$5k–15k|Hamlet Quick Buck;Hamlet;$5k–15k|Cash Flow;Port Gellhorn;$2k–10k")},
+{g:'s',id:'smash',n:"Smash 'n' grabs",w:2,t:34,tip:'The money is in the display cases, not the till. Security is heavier than a stick-up.',items:P('',
+"Marshal's;Washington Beach;High-end · $9k–20k|Ayoka Jewelers;Ocean Beach;High-end · $14k–25k|Casa de Empeño;Ocean Beach;Pawn · $4.5k–12k|Rococo Rich;Ocean Beach;Low-end · $14k–25k|Legendary Custom Jewelry;Ocean Beach;High-end · $14k–25k|Covgari;Decor District;High-end · $14k–25k|Roval Jewelry;Decor District;High-end · $14k–25k|Blanc & Giroux;Decor District;High-end · $14k–25k|Pawn Stash;La Perle;Pawn · $4.5k–12k|Vice City Pawn;Crosstown;Pawn · $4.5k–12k|Down Town Pawn;Crosstown;Pawn · $1k–10k|White Sand Jewelry Pawn;Rockridge;Pawn · $4.5k–12k|Dorado Pawn Shop;Rockridge;Pawn · $4.5k–12k|Fast Cash;Little Cuba;Pawn · $1k–10k|Peacock;Downtown;Low-end · $9k–20k|All That Glitters;Downtown;Low-end · $9k–20k|Richardson Jewelry & Diamonds;Downtown;Low-end · $4.5k–12k|Icegem Diamonds & Watches;Downtown;Low-end · $14k–25k|Pawn City;Salton;Pawn · $1k–10k|Plush;Tequesta;Low-end · $9k–20k|Donovan Banks & Co;Peacock Bay;Low-end · $14k–25k|Ernesto's Pawn;Southside;Pawn · $4.5k–12k|Joyeria Empeños;Southside;Pawn · $4.5k–12k|Hamlet Pawn;Hamlet;Pawn · $4.5k–12k|The Siren's Chest;Key Lento;Low-end · $1k–10k|The Jewelry Place;Balsero;Low-end · $1k–10k|Crown Jewels;Balsero;Low-end · $1k–10k|Avery Pawn;Port Gellhorn;Pawn · $1k–10k|Buck's Jewelry & Pawn;Port Gellhorn;Pawn · $1k–10k")},
+{g:'s',id:'stick',n:'Stick-ups',w:2,t:100,tip:'Gas stations, supermarkets, small bars and restaurants. Any 100 count.'},
+{g:'s',id:'narc',n:'Narcotics fenced',w:2,t:100000,mode:'money',tip:'Running cash total. Copy it from your stats.'},
+{g:'s',id:'jewel',n:'Jewelry fenced',w:2,t:100000,mode:'money',tip:"Smash 'n' grab loot is the main source."},
+{g:'s',id:'bills',n:'Marked bills fenced',w:2,t:100000,mode:'money',tip:'Banks and payday loan jobs pay in marked bills.'},
+{g:'s',id:'vault',n:'Vaults hit',w:2,t:8},
+{g:'s',id:'veh',n:'Vehicles fenced',w:2,t:200000,mode:'money',tip:'Running cash total. Copy it from your stats.'},
+...[['kenton','Kenton sets',5],['cards','Collectible card sets',15],['waink','WAiNK locations scanned',100],['water','Underwater discoveries',33],['mags','Magazines',30],['medit','Meditation spots',15],['flam','Cocaine flamingos destroyed',100],['play','Unique playlists',2],['style','Discovered styles',70],['races','Unique races won',30],['rcg','Race challenge gold medals',10],['srg','Shooting range gold medals',42],['arc','Arcade games completed',4],['pool','Pool opponents defeated',5],['golf','Golf locations played',2],['hoop','Basketball hoops',90],['drone','Top Fun drone time trials',42],['stunt','Stunts',300],['chal','Challenges',70],['bret',"Bret's target decks",15]].map(([id,n,t])=>({g:'e',id,n,w:1,t})),
+{g:'d',id:'dveh',n:'Vehicles discovered',w:1,t:200},{g:'d',id:'dwep',n:'Weapons discovered',w:1,t:50},{g:'d',id:'dani',n:'Animals discovered',w:1,t:100}
+];
+const G={s:['Story & tasks','#fff'],e:['Exploration & activities','#ffe14d'],d:['Discoveries','#5ff0e0']};
+const AC={s:'var(--pink)',e:'var(--orange)',d:'var(--teal)'};
+const KEY='leonida100';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+const norm=o=>({have:(o&&typeof o.have==='object'&&o.have)||{},items:(o&&typeof o.items==='object'&&o.items)||{},savedAt:+(o&&o.savedAt)||0});
+let S=norm(null);
+try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const ui={g:'all',q:'',left:false,gain:false,spoil:true,open:new Set()};
+const checked=c=>(S.items[c.id]||[]);
+const have=c=>c.mode==='list'?checked(c).length:(+S.have[c.id]||0);
+const ratio=c=>Math.max(0,Math.min(1,have(c)/c.t));
+const earned=c=>ratio(c)*c.w;
+let db=null,dbBusy=Promise.resolve(),dbT;
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(db){clearTimeout(dbT);dbT=setTimeout(()=>{const snap=JSON.parse(JSON.stringify(S));dbBusy=dbBusy.then(()=>db.set(snap)).then(()=>setStatus('Synced to your Claude account')).catch(()=>setStatus('Saved on this device (sync failed)'))},900)}}
+const setStatus=t=>{$('status').textContent=t};
+
+function renderTop(){
+  let cells='',total=0,maxed=0;
+  for(const c of D){const r=ratio(c),e=r*c.w;total+=e;if(r>=1)maxed++;
+    for(let k=0;k<c.w;k++){const p=Math.max(0,Math.min(1,e-k));cells+=`<button class="cell" data-c="${c.id}" style="--c:${G[c.g][1]};--p:${p.toFixed(3)}" title="${esc(c.n)}" aria-label="${esc(c.n)}"></button>`}}
+  const g=$('grid');
+  if(g.children.length!==100)g.innerHTML=cells;
+  else{let i=0;for(const c of D){const e=ratio(c)*c.w;for(let k=0;k<c.w;k++)g.children[i++].style.setProperty('--p',Math.max(0,Math.min(1,e-k)).toFixed(3))}}
+  $('pct').innerHTML=`${total>=99.95?100:total.toFixed(1)}<small>%</small>`;
+  $('meta').textContent=`${maxed} of 35 maxed · story ${Math.round(ratio(D[0])*100)}%`;
+}
+
+function itemsHTML(c,q){
+  const on=new Set(checked(c));let firstOpen=-1;
+  if(c.id==='story')firstOpen=c.items.findIndex((_,i)=>!on.has(i));
+  const groups=new Map();
+  c.items.forEach((it,i)=>{if(q&&!it.join(' ').toLowerCase().includes(q))return;
+    const hide=ui.spoil&&c.id==='story'&&!on.has(i)&&i!==firstOpen&&!q;
+    const h=`<label class="it${on.has(i)?' on':''}${hide?' hide':''}"><input type="checkbox" data-c="${c.id}" data-i="${i}" id="i-${c.id}-${i}"${on.has(i)?' checked':''}><span><b>${esc(it[0])}</b>${(c.id!=='story'&&(it[1]||it[2]))?`<small>${esc([it[1],it[2]].filter(Boolean).join(' · '))}</small>`:''}</span></label>`;
+    const k=c.id==='story'||c.id==='opt'||c.id==='ops'?it[1]:'';
+    if(!groups.has(k))groups.set(k,[]);groups.get(k).push(h)});
+  let out='';for(const [k,arr] of groups)out+=`<div class="grp">${k?`<h3>${esc(k)}</h3>`:''}<div class="items">${arr.join('')}</div></div>`;
+  return out;
+}
+
+function rowHTML(c,q){
+  const r=ratio(c),h=have(c),done=r>=1;
+  const shown=c.mode==='money'?`$${fmt(h)} of $${fmt(c.t)}`:c.mode==='pct'?`${h}% of 100%`:`${fmt(h)} of ${fmt(c.t)}`;
+  let ctl='';
+  if(c.mode!=='list'){const step=c.mode==='money'?5000:1;
+    ctl=`<div class="step"><button data-s="${c.id}" data-d="-${step}" id="m-${c.id}" aria-label="Less ${esc(c.n)}">−</button><input id="n-${c.id}" data-n="${c.id}" class="${c.mode==='money'?'money':''}" inputmode="numeric" value="${h}" aria-label="${esc(c.n)} count"><button data-s="${c.id}" data-d="${step}" id="p-${c.id}" aria-label="More ${esc(c.n)}">+</button></div>`}
+  else ctl='<div></div>';
+  let det='';
+  if(c.items){const n=c.items.length,on=checked(c).length;
+    const lab=c.mode==='list'?`${n} ${c.id==='story'?'missions':'locations'} · ${on} ticked`:`${n} of ${c.mode==='pct'?'?':c.t} listed so far · ${on} ticked`;
+    const isOpen=ui.open.has(c.id)||(q&&c.items.some(it=>it.join(' ').toLowerCase().includes(q)));
+    det=`<details data-d="${c.id}"${isOpen?' open':''}><summary>${lab}</summary>${isOpen?itemsHTML(c,q):''}${c.mode==='count'||!c.mode?'<div class="note">Ticking a location also adds 1 to the counter.</div>':''}</details>`}
+  return `<section class="row${done?' done':''}" id="c-${c.id}" style="--a:${AC[c.g]}"><div class="hd">
+    <div><div class="nm">${esc(c.n)}<span class="w">${c.w}% weight</span></div>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}</div>
+    <div class="pw"><div class="pb"><i style="width:${(r*100).toFixed(1)}%"></i></div><div class="num">${shown}${done?' · done':''}</div></div>
+    ${ctl}<div class="earn">${earned(c).toFixed(c.w>=10?1:2)}%<small>of ${c.w}%</small></div></div>${det}</section>`;
+}
+
+function render(){
+  renderTop();
+  const q=ui.q.trim().toLowerCase();
+  const act=document.activeElement&&document.activeElement.id;
+  let out='';
+  for(const g of ['s','e','d']){
+    if(ui.g!=='all'&&ui.g!==g)continue;
+    let cs=D.filter(c=>c.g===g);
+    const tot=cs.reduce((a,c)=>a+c.w,0),got=cs.reduce((a,c)=>a+earned(c),0);
+    if(ui.left)cs=cs.filter(c=>ratio(c)<1);
+    if(q)cs=cs.filter(c=>c.n.toLowerCase().includes(q)||(c.tip||'').toLowerCase().includes(q)||(c.items||[]).some(it=>it.join(' ').toLowerCase().includes(q)));
+    if(ui.gain)cs=[...cs].sort((a,b)=>(b.w-earned(b))-(a.w-earned(a)));
+    if(!cs.length)continue;
+    out+=`<h2>${esc(G[g][0])}<span>${got.toFixed(1)} of ${tot}% earned</span></h2>`+cs.map(c=>rowHTML(c,q)).join('');
+  }
+  $('list').innerHTML=out||`<div class="empty">${ui.left&&!q?'Nothing left here. Go touch grass in Leonida.':'No matches.'}</div>`;
+  if(act&&$(act)&&act!=='q')$(act).focus({preventScroll:true});
+}
+
+function setHave(id,v){const c=D.find(x=>x.id===id);const before=ratio(c);
+  v=Math.max(0,Math.round(+v||0));if(c.mode==='pct')v=Math.min(100,v);
+  S.have[id]=v;save();render();if(before<1&&ratio(c)>=1)burst(id);}
+
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-s]');if(s){const c=D.find(x=>x.id===s.dataset.s);setHave(c.id,have(c)+(+s.dataset.d));return}
+  const cell=e.target.closest('.cell');if(cell){const id=cell.dataset.c;ui.g='all';ui.left=false;$('tLeft').setAttribute('aria-pressed','false');ui.q='';$('q').value='';syncTabs();if(D.find(c=>c.id===id).items)ui.open.add(id);render();$('c-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});return}
+  const hid=e.target.closest('.it.hide');if(hid){e.preventDefault();hid.classList.remove('hide')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.n){setHave(t.dataset.n,String(t.value).replace(/[^0-9.]/g,''));return}
+  if(t.dataset.i!==undefined&&t.dataset.c){const c=D.find(x=>x.id===t.dataset.c),i=+t.dataset.i,before=ratio(c);
+    const set=new Set(checked(c));t.checked?set.add(i):set.delete(i);S.items[c.id]=[...set].sort((a,b)=>a-b);
+    if(c.mode!=='list'&&c.mode!=='pct')S.have[c.id]=Math.max(0,(+S.have[c.id]||0)+(t.checked?1:-1));
+    save();render();if(before<1&&ratio(c)>=1)burst(c.id);}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.d)return;
+  if(d.open){ui.open.add(d.dataset.d);if(!d.querySelector('.grp')){const c=D.find(x=>x.id===d.dataset.d);d.querySelector('summary').insertAdjacentHTML('afterend',itemsHTML(c,ui.q.trim().toLowerCase()))}}
+  else ui.open.delete(d.dataset.d)},true);
+function syncTabs(){for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.g===ui.g)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.g=b.dataset.g;syncTabs();render()});
+let qT;$('q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{ui.q=e.target.value;render()},150)});
+for(const [id,k] of [['tLeft','left'],['tGain','gain'],['tSpoil','spoil']])$(id).addEventListener('click',e=>{ui[k]=!ui[k];e.currentTarget.setAttribute('aria-pressed',ui[k]);render()});
+$('bCopy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(JSON.stringify(S));e.target.textContent='Copied'}catch(_){$('impBox').hidden=false;$('imp').value=JSON.stringify(S);$('imp').select();e.target.textContent='Select and copy below'}setTimeout(()=>e.target.textContent='Copy backup',2500)});
+$('bImp').addEventListener('click',()=>{$('impBox').hidden=!$('impBox').hidden;$('imp').focus()});
+$('bLoad').addEventListener('click',()=>{try{const o=JSON.parse($('imp').value);if(!o||typeof o.have!=='object')throw 0;S=norm(o);save();render();$('impMsg').textContent='Backup loaded.'}catch(_){$('impMsg').textContent="That doesn't look like a Leonida 100 backup."}});
+let armed=0;$('bReset').addEventListener('click',e=>{if(Date.now()-armed<4000){S=norm(null);save();render();e.target.textContent='Reset all';armed=0}else{armed=Date.now();e.target.textContent='Tap again to wipe everything';setTimeout(()=>{e.target.textContent='Reset all'},4000)}});
+
+const fx=$('fx'),cx=fx.getContext('2d');let parts=[],raf=0;
+function burst(id){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const el=$('c-'+id);if(!el)return;const b=el.getBoundingClientRect();
+  fx.width=innerWidth;fx.height=innerHeight;const cols=['#ff8a3d','#e8186e','#ffe14d','#2fd6c6','#ffffff'];
+  for(let i=0;i<90;i++)parts.push({x:b.left+b.width*Math.random(),y:b.top+20,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,s:4+Math.random()*5,c:cols[i%5],r:Math.random()*6,l:70+Math.random()*30});
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>--p.l>0);for(const p of parts){p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.l/30);cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  raf=parts.length?requestAnimationFrame(tick):(cx.clearRect(0,0,fx.width,fx.height),0)}
+
+render();
+
+const val=s=>!s?null:(typeof s.data==='function'?s.data():(s.exists===false?null:s));
+(async()=>{try{
+  if(!window.claude||!window.claude.use){
+    if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+    return}
+  const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!d||!u)return;
+  const uid=await u.id();if(!uid)return;
+  const ref=d.doc('data/users/'+uid+'/progress');
+  const r=val(await ref.get());
+  db=ref;
+  if(r&&r.have&&(+r.savedAt||0)>S.savedAt){S=norm(r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+  else if(S.savedAt){dbBusy=ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{})}
+  setStatus('Synced to your Claude account');
+  if(typeof ref.onSnapshot==='function')ref.onSnapshot(s=>{const x=val(s);if(x&&x.have&&(+x.savedAt||0)>S.savedAt){S=norm(x);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}});
+}catch(e){setStatus('Saved on this device')}})();
+}
+</script>
+</body>
+</html>
