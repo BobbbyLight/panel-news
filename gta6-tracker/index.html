@@ -89,7 +89,16 @@ details[open] summary::before{transform:rotate(90deg)}
 .it small{display:block;color:var(--soft);font-size:13px}
 .it.on b{text-decoration:line-through;text-decoration-color:var(--teal);text-decoration-thickness:2px;opacity:.65}
 .it.hide b{filter:blur(6px);user-select:none}
-.note{font-size:13px;color:var(--soft);padding:0 14px 12px}
+.tg{cursor:pointer}
+.info{padding:2px 14px 4px;font-size:15px}
+.info p{margin:0 0 8px;max-width:70ch}
+.note2{color:var(--soft);font-size:14px;background:var(--chip);border-radius:10px;padding:8px 12px}
+.it .x{margin-left:auto;border:0;background:none;color:var(--soft);font-size:20px;width:36px;height:36px;border-radius:8px;cursor:pointer;flex:none}
+.it .x:hover{background:var(--line);color:var(--pink)}
+.it label{flex:1;cursor:pointer}
+.add{display:flex;gap:8px;margin-top:8px;max-width:560px}
+.add input{flex:1;font:16px Figtree,sans-serif;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.add button{border:0;background:var(--pink);color:#fff;font:700 15px Figtree,sans-serif;padding:0 18px;border-radius:10px;cursor:pointer;min-height:44px}
 .empty{padding:40px 0;text-align:center;color:var(--soft);font-weight:600}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:28px;padding-top:18px;font-size:14px;color:var(--soft)}
 .tools button,#bLoad{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer;min-height:44px}
@@ -135,7 +144,7 @@ details[open] summary::before{transform:rotate(90deg)}
     <button id="bReset" class="warn">Reset all</button>
   </div>
   <div id="impBox" hidden style="margin-top:10px"><textarea id="imp" placeholder="Paste a backup here"></textarea><div style="margin-top:8px;display:flex;gap:8px"><button id="bLoad" class="tools-b">Load backup</button><span id="impMsg" class="foot" style="margin:0;align-self:center"></span></div></div>
-  <p class="foot">Targets, weights and lists come from <a href="https://www.ign.com/wikis/gta-6/GTA_6_100_Percent_Guide">IGN's 100% guide</a> as of Dec 4, 2026. Item lists marked "listed so far" are partial; the counter is what counts. Animals' 1% weight is inferred (the other 34 add to 99%). Fan-made, not affiliated with Rockstar or IGN.</p>
+  <p class="foot">Targets, weights and lists come from <a href="https://www.ign.com/wikis/gta-6/GTA_6_100_Percent_Guide">IGN's 100% guide</a> as of Dec 4, 2026. Several of IGN's location lists are still incomplete; the counter is what counts. Animals' 1% weight is inferred (the other 34 add to 99%). Fan-made, not affiliated with Rockstar or IGN.</p>
 </main>
 <canvas id="fx"></canvas>
 <script>
@@ -171,13 +180,16 @@ const D=[
 ...[['kenton','Kenton sets',5],['cards','Collectible card sets',15],['waink','WAiNK locations scanned',100],['water','Underwater discoveries',33],['mags','Magazines',30],['medit','Meditation spots',15],['flam','Cocaine flamingos destroyed',100],['play','Unique playlists',2],['style','Discovered styles',70],['races','Unique races won',30],['rcg','Race challenge gold medals',10],['srg','Shooting range gold medals',42],['arc','Arcade games completed',4],['pool','Pool opponents defeated',5],['golf','Golf locations played',2],['hoop','Basketball hoops',90],['drone','Top Fun drone time trials',42],['stunt','Stunts',300],['chal','Challenges',70],['bret',"Bret's target decks",15]].map(([id,n,t])=>({g:'e',id,n,w:1,t})),
 {g:'d',id:'dveh',n:'Vehicles discovered',w:1,t:200},{g:'d',id:'dwep',n:'Weapons discovered',w:1,t:50},{g:'d',id:'dani',n:'Animals discovered',w:1,t:100}
 ];
+const SH={story:'102 missions across 5 chapters',opt:'Enter your in-game %',ops:'Unlocks with Gone Fishing',bank:'Unlocks in Chapter 3',pay:'Unlocks in Chapter 3',smash:'Jewelers and pawn shops',stick:'Any 100 stores count'};
+for(const c of D)if(SH[c.id])c.short=SH[c.id];
 const G={s:['Story & tasks','#fff'],e:['Exploration & activities','#ffe14d'],d:['Discoveries','#5ff0e0']};
 const AC={s:'var(--pink)',e:'var(--orange)',d:'var(--teal)'};
 const KEY='leonida100';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('en-US');
-const norm=o=>({have:(o&&typeof o.have==='object'&&o.have)||{},items:(o&&typeof o.items==='object'&&o.items)||{},savedAt:+(o&&o.savedAt)||0});
+const norm=o=>({have:(o&&typeof o.have==='object'&&o.have)||{},items:(o&&typeof o.items==='object'&&o.items)||{},custom:(o&&typeof o.custom==='object'&&o.custom)||{},savedAt:+(o&&o.savedAt)||0});
+const cust=c=>(S.custom[c.id]||[]);
 let S=norm(null);
 try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const ui={g:'all',q:'',left:false,gain:false,spoil:true,open:new Set()};
@@ -207,13 +219,29 @@ function itemsHTML(c,q){
   const groups=new Map();
   c.items.forEach((it,i)=>{if(q&&!it.join(' ').toLowerCase().includes(q))return;
     const hide=ui.spoil&&c.id==='story'&&!on.has(i)&&i!==firstOpen&&!q;
-    const h=`<label class="it${on.has(i)?' on':''}${hide?' hide':''}"><input type="checkbox" data-c="${c.id}" data-i="${i}" id="i-${c.id}-${i}"${on.has(i)?' checked':''}><span><b>${esc(it[0])}</b>${(c.id!=='story'&&(it[1]||it[2]))?`<small>${esc([it[1],it[2]].filter(Boolean).join(' · '))}</small>`:''}</span></label>`;
+    const h=`<label class="it${on.has(i)?' on':''}${hide?' hide':''}"><input type="checkbox" data-c="${c.id}" data-i="${i}" id="i-${c.id}-${i}"${on.has(i)?' checked':''}><span><b>${esc(it[0])}</b>${(!['story','opt','ops'].includes(c.id)&&(it[1]||it[2]))?`<small>${esc([it[1],it[2]].filter(Boolean).join(' · '))}</small>`:''}</span></label>`;
     const k=c.id==='story'||c.id==='opt'||c.id==='ops'?it[1]:'';
     if(!groups.has(k))groups.set(k,[]);groups.get(k).push(h)});
   let out='';for(const [k,arr] of groups)out+=`<div class="grp">${k?`<h3>${esc(k)}</h3>`:''}<div class="items">${arr.join('')}</div></div>`;
   return out;
 }
 
+function infoNote(c){
+  const n=c.items?c.items.length:0;
+  if(!c.items)return 'IGN has no location list for this one yet. Use the counter, or add your own entries below to keep track.';
+  if(c.mode==='list')return '';
+  if(c.mode==='pct')return `IGN has only published ${n} optional missions so far, and the total isn't known yet. Your in-game % is what counts.`;
+  return `The game has ${c.t}. IGN has only published ${n} of them so far, so the rest aren't listed. Ticking one adds 1 to your counter; use + for ones not on the list.`;
+}
+function bodyHTML(c,q){
+  const note=infoNote(c);
+  let h=`<div class="info">${c.tip?`<p>${esc(c.tip)}</p>`:''}${note?`<p class="note2">${esc(note)}</p>`:''}</div>`;
+  if(c.items)h+=itemsHTML(c,q);
+  const cu=cust(c);
+  h+=`<div class="grp"><h3>My entries</h3><div class="items">${cu.map((x,i)=>`<div class="it${x.on?' on':''}"><input type="checkbox" data-cc="${c.id}" data-ci="${i}" id="cc-${c.id}-${i}"${x.on?' checked':''}><label for="cc-${c.id}-${i}"><b>${esc(x.n)}</b></label><button class="x" data-cx="${c.id}" data-ci="${i}" aria-label="Remove ${esc(x.n)}">×</button></div>`).join('')}</div>
+  <form class="add" data-ca="${c.id}"><input id="ca-${c.id}" maxlength="80" placeholder="Add an entry, e.g. a location or note" aria-label="New entry for ${esc(c.n)}"><button>Add</button></form></div>`;
+  return h;
+}
 function rowHTML(c,q){
   const r=ratio(c),h=have(c),done=r>=1;
   const shown=c.mode==='money'?`$${fmt(h)} of $${fmt(c.t)}`:c.mode==='pct'?`${h}% of 100%`:`${fmt(h)} of ${fmt(c.t)}`;
@@ -221,13 +249,12 @@ function rowHTML(c,q){
   if(c.mode!=='list'){const step=c.mode==='money'?5000:1;
     ctl=`<div class="step"><button data-s="${c.id}" data-d="-${step}" id="m-${c.id}" aria-label="Less ${esc(c.n)}">−</button><input id="n-${c.id}" data-n="${c.id}" class="${c.mode==='money'?'money':''}" inputmode="numeric" value="${h}" aria-label="${esc(c.n)} count"><button data-s="${c.id}" data-d="${step}" id="p-${c.id}" aria-label="More ${esc(c.n)}">+</button></div>`}
   else ctl='<div></div>';
-  let det='';
-  if(c.items){const n=c.items.length,on=checked(c).length;
-    const lab=c.mode==='list'?`${n} ${c.id==='story'?'missions':'locations'} · ${on} ticked`:`${n} of ${c.mode==='pct'?'?':c.t} listed so far · ${on} ticked`;
-    const isOpen=ui.open.has(c.id)||(q&&c.items.some(it=>it.join(' ').toLowerCase().includes(q)));
-    det=`<details data-d="${c.id}"${isOpen?' open':''}><summary>${lab}</summary>${isOpen?itemsHTML(c,q):''}${c.mode==='count'||!c.mode?'<div class="note">Ticking a location also adds 1 to the counter.</div>':''}</details>`}
+  const n=c.items?c.items.length:0,on=checked(c).length,cn=cust(c).length;
+  const lab=c.items?(c.mode==='list'?`Show all ${n} ${c.id==='story'?'missions':'locations'}`:`Show ${n} known ${c.id==='opt'?'missions':'locations'}`)+(on?` · ${on} ticked`:''):(cn?`Show my list · ${cn} added`:'Details and my list');
+  const isOpen=ui.open.has(c.id)||(q&&c.items&&c.items.some(it=>it.join(' ').toLowerCase().includes(q)));
+  const det=`<details data-d="${c.id}"${isOpen?' open':''}><summary>${lab}</summary>${isOpen?bodyHTML(c,q):''}</details>`;
   return `<section class="row${done?' done':''}" id="c-${c.id}" style="--a:${AC[c.g]}"><div class="hd">
-    <div><div class="nm">${esc(c.n)}<span class="w">${c.w}% weight</span></div>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}</div>
+    <div class="tg" data-t="${c.id}"><div class="nm">${esc(c.n)}<span class="w">${c.w}% weight</span></div><div class="tip">${esc(c.short||(c.mode==='money'?'Cash total':c.mode==='pct'?'In-game %':c.mode==='list'?'Tick each one':'Counter'))}</div></div>
     <div class="pw"><div class="pb"><i style="width:${(r*100).toFixed(1)}%"></i></div><div class="num">${shown}${done?' · done':''}</div></div>
     ${ctl}<div class="earn">${earned(c).toFixed(c.w>=10?1:2)}%<small>of ${c.w}%</small></div></div>${det}</section>`;
 }
@@ -242,7 +269,7 @@ function render(){
     let cs=D.filter(c=>c.g===g);
     const tot=cs.reduce((a,c)=>a+c.w,0),got=cs.reduce((a,c)=>a+earned(c),0);
     if(ui.left)cs=cs.filter(c=>ratio(c)<1);
-    if(q)cs=cs.filter(c=>c.n.toLowerCase().includes(q)||(c.tip||'').toLowerCase().includes(q)||(c.items||[]).some(it=>it.join(' ').toLowerCase().includes(q)));
+    if(q)cs=cs.filter(c=>c.n.toLowerCase().includes(q)||(c.tip||'').toLowerCase().includes(q)||(c.items||[]).some(it=>it.join(' ').toLowerCase().includes(q))||cust(c).some(x=>x.n.toLowerCase().includes(q)));
     if(ui.gain)cs=[...cs].sort((a,b)=>(b.w-earned(b))-(a.w-earned(a)));
     if(!cs.length)continue;
     out+=`<h2>${esc(G[g][0])}<span>${got.toFixed(1)} of ${tot}% earned</span></h2>`+cs.map(c=>rowHTML(c,q)).join('');
@@ -257,19 +284,29 @@ function setHave(id,v){const c=D.find(x=>x.id===id);const before=ratio(c);
 
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-s]');if(s){const c=D.find(x=>x.id===s.dataset.s);setHave(c.id,have(c)+(+s.dataset.d));return}
-  const cell=e.target.closest('.cell');if(cell){const id=cell.dataset.c;ui.g='all';ui.left=false;$('tLeft').setAttribute('aria-pressed','false');ui.q='';$('q').value='';syncTabs();if(D.find(c=>c.id===id).items)ui.open.add(id);render();$('c-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});return}
+  const cell=e.target.closest('.cell');if(cell){const id=cell.dataset.c;ui.g='all';ui.left=false;$('tLeft').setAttribute('aria-pressed','false');ui.q='';$('q').value='';syncTabs();ui.open.add(id);render();$('c-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});return}
+  const x=e.target.closest('[data-cx]');if(x){const c=D.find(k=>k.id===x.dataset.cx),i=+x.dataset.ci,list=cust(c),it=list[i];
+    if(it&&it.on&&c.mode!=='list'&&c.mode!=='pct')S.have[c.id]=Math.max(0,(+S.have[c.id]||0)-1);
+    list.splice(i,1);S.custom[c.id]=list;save();render();return}
+  const tg=e.target.closest('[data-t]');if(tg){const d=tg.closest('.row').querySelector('details');if(d)d.open=!d.open;return}
   const hid=e.target.closest('.it.hide');if(hid){e.preventDefault();hid.classList.remove('hide')}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.n){setHave(t.dataset.n,String(t.value).replace(/[^0-9.]/g,''));return}
+  if(t.dataset.cc){const c=D.find(x=>x.id===t.dataset.cc),it=cust(c)[+t.dataset.ci],before=ratio(c);if(!it)return;it.on=t.checked;
+    if(c.mode!=='list'&&c.mode!=='pct')S.have[c.id]=Math.max(0,(+S.have[c.id]||0)+(t.checked?1:-1));
+    save();render();if(before<1&&ratio(c)>=1)burst(c.id);return}
   if(t.dataset.i!==undefined&&t.dataset.c){const c=D.find(x=>x.id===t.dataset.c),i=+t.dataset.i,before=ratio(c);
     const set=new Set(checked(c));t.checked?set.add(i):set.delete(i);S.items[c.id]=[...set].sort((a,b)=>a-b);
     if(c.mode!=='list'&&c.mode!=='pct')S.have[c.id]=Math.max(0,(+S.have[c.id]||0)+(t.checked?1:-1));
     save();render();if(before<1&&ratio(c)>=1)burst(c.id);}
 });
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-ca]');if(!f)return;e.preventDefault();
+  const id=f.dataset.ca,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
+  (S.custom[id]=S.custom[id]||[]).push({n:v.slice(0,80),on:false});save();render();const n=$('ca-'+id);if(n)n.focus()});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.d)return;
-  if(d.open){ui.open.add(d.dataset.d);if(!d.querySelector('.grp')){const c=D.find(x=>x.id===d.dataset.d);d.querySelector('summary').insertAdjacentHTML('afterend',itemsHTML(c,ui.q.trim().toLowerCase()))}}
+  if(d.open){ui.open.add(d.dataset.d);if(!d.querySelector('.info')){const c=D.find(x=>x.id===d.dataset.d);d.querySelector('summary').insertAdjacentHTML('afterend',bodyHTML(c,ui.q.trim().toLowerCase()))}}
   else ui.open.delete(d.dataset.d)},true);
 function syncTabs(){for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.g===ui.g)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.g=b.dataset.g;syncTabs();render()});
